@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PPG · Calculette note auto (en ligne)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eee4d6;font-family:Roboto,system-ui,"Segoe UI",Arial,sans-serif;color:#1c1c1c;min-height:100vh;-webkit-text-size-adjust:100%}
+#lstatus{background:#000;color:#ffd400;font-weight:800;font-size:12px;letter-spacing:.3px;text-transform:uppercase;display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 10px;min-height:24px;text-align:center}
+#lstatus button{background:none;border:1px solid #ffd400;color:#ffd400;border-radius:12px;padding:3px 10px;font-size:11px;font-weight:800;text-transform:uppercase;font-family:inherit}
+.hd{background:#b30f0f;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;min-height:47px}
+.logo{flex:none;width:28px;height:28px;border-radius:7px;background:#fff;color:#b30f0f;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center}
+.hd h1{margin:0;font-size:13.5px;font-weight:800;flex:1;line-height:1.15;text-transform:uppercase;letter-spacing:.2px}
+.pill{flex:none;background:#fff;color:#b30f0f;border-radius:16px;padding:4px 12px;font-weight:800;font-size:13px;min-width:48px;text-align:center}
+main{max-width:520px;margin:0 auto;padding:12px 12px 28px}
+.ban{background:#ffd800;border:2px solid #000;border-radius:22px;padding:10px 14px;font-weight:800;font-size:12.5px;line-height:1.3;text-transform:uppercase}
+.note{margin-top:10px;background:#fdf3dd;border:1px solid #e3d3b0;border-radius:12px;padding:9px 12px;font-size:10.5px;line-height:1.4;color:#3a3226;text-transform:uppercase}
+.panel{margin-top:14px;background:#231f20;border:2px solid #000;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sex button{height:45px;border-radius:14px;border:2px solid #000;font-weight:800;font-size:14px;background:#fff;color:#000;font-family:inherit}
+.sex button.on{background:#b30f0f;color:#fff}
+select,input{width:100%;font-family:inherit}
+select{height:42px;border-radius:14px;border:2px solid #000;background:#fdf6e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;-webkit-appearance:none;padding:0 38px 0 14px;font-size:16px;font-weight:700;color:#111}
+input{height:50px;border-radius:14px;border:2px solid #000;background:#fff;padding:0 14px;font-size:21px;font-weight:700;color:#111}
+input::placeholder{color:#777;font-weight:800}
+.btn{height:50px;border-radius:14px;border:2px solid #000;font-weight:800;font-size:17px;font-family:inherit}
+.btn.red{background:#b30f0f;color:#fff}
+.btn.white{background:#fff;color:#000;height:40px;font-size:14px}
+.res{margin-top:14px;background:#231f20;border:2px solid #000;border-radius:22px;padding:14px;color:#fff;text-align:center}
+.res .lab{font-size:12px;font-weight:800;color:#ffd400;text-transform:uppercase;letter-spacing:.4px}
+.res .big{font-size:56px;font-weight:900;line-height:1.1;margin:4px 0}
+.res .big small{font-size:24px;font-weight:800;color:#ddd}
+.res .det{font-size:13px;line-height:1.4;color:#ddd}
+.err{margin-top:14px;background:#fff;border:2px solid #b30f0f;border-radius:14px;padding:10px 12px;color:#b30f0f;font-weight:700;font-size:14px;text-align:center}
+.foot{margin:18px 0 0;text-align:center;font-size:12px;color:#6a5f50}
+#lock{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:9999}
+#lock .box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:center;color:#1b2430}
+#lock h2{margin:0 0 8px;color:#b30f0f;font-size:20px}
+#lock input{width:100%;height:auto;padding:10px;border:1px solid #b9c4d8;border-radius:8px;font-size:16px;text-align:center;letter-spacing:2px;text-transform:uppercase;margin:10px 0;font-weight:600}
+#lock .err2{color:#c0282d;font-size:13px;min-height:18px}
+#lock .lbtn{width:100%;background:#ffd400;color:#1b2430;border:2px solid #000;border-radius:12px;padding:14px;font-size:17px;font-weight:800;margin-top:6px;font-family:inherit}
+#lock .x{background:none;border:0;color:#b30f0f;margin-top:8px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="lstatus"><span id="stxt">Chargement…</span><button id="sbtn" style="display:none">Entrer un code</button></div>
+<header class="hd"><div class="logo">P</div><h1>PPG - Calculette note auto</h1><div class="pill" id="pill">--:--</div></header>
+<main>
+<div class="ban">✓ Version allégée: -3 pompes/abdos/flex + -20m cooper</div>
+<div class="note">Filles N20 C9 2300→2280 C12 3100→3080 | Garçons N20 C9 2700→2680 C12 3500→3480</div>
+<section class="panel">
+<div class="sex"><button id="bF" class="on" type="button">FILLES</button><button id="bG" type="button">GARÇONS</button></div>
+<select id="cl" aria-label="Classe"></select>
+<select id="ep" aria-label="Discipline"></select>
+<input id="perf" inputmode="decimal" autocomplete="off" placeholder="Ex: 22" aria-label="Performance">
+<button class="btn red" id="calc" type="button">CALCULER</button>
+<button class="btn white" id="clear" type="button">EFFACER</button>
+</section>
+<div id="out"></div>
+<p class="foot">Concepteur : HIEN A LANDRY · Orange Money : 64590931</p>
+</main>
+
+<div id="lock"><div class="box">
+  <h2 id="lt"></h2>
+  <p id="lm" style="font-size:14px;color:#445;margin:0"></p>
+  <div id="cbox">
+    <input id="code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="err2" id="err"></div>
+    <button class="lbtn" id="act">Activer</button>
+  </div>
+  <button class="lbtn" id="retry" style="display:none">Réessayer</button>
+  <p style="font-size:12px;color:#667;margin:12px 0 0">Pour obtenir un code : Orange Money 64590931<br>HIEN A LANDRY</p>
+  <button class="x" id="close" style="display:none">Fermer</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+/* Barème PPG lu sur le document (25 lignes). La ligne 1 donne la note 20 pour 1ère/Tle, la ligne 2 pour 2nde, etc. */
+var G={
+ pompes:[55,50,48,46,44,42,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,5,4],
+ abdos:[35,34,33,31,29,27,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7],
+ c9:[2700,2600,2500,2400,2300,2200,2100,2000,1950,1900,1850,1800,1750,1700,1650,1600,1550,1500,1450,1400,1350,1300,1250,1200,1150],
+ c12:[3500,3400,3300,3200,3100,3000,2900,2800,2700,2600,2500,2400,2300,2200,2100,2000,1950,1900,1850,1800,1750,1700,1650,1600,1550],
+ flex:[50,47,45,43,40,38,36,35,34,33,32,31,29,28,27,26,25,24,23,22,21,20,19,18,17],
+ nav:[18.00,18.20,18.50,18.80,19.20,19.40,19.60,19.80,20.00,20.20,20.40,20.60,20.80,21.00,21.20,21.40,21.60,21.80,22.00,22.20,22.40,22.60,22.80,23.00,23.20],
+ clo:[8.00,7.80,7.60,7.40,7.20,6.90,6.80,6.60,6.50,6.35,6.20,6.05,5.90,5.75,5.60,5.45,5.30,5.15,5.00,4.85,4.70,4.55,4.40,4.25,4.10],
+ qui:[12.00,11.90,11.75,11.60,11.50,11.35,11.20,11.05,10.90,10.75,10.60,10.45,10.30,10.15,10.00,9.80,9.60,9.40,9.20,9.00,8.80,8.60,8.40,8.20,8.00]
+};
+var F={
+ pompes:[30,28,26,24,22,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],
+ abdos:[35,32,31,29,28,26,24,22,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,3],
+ c9:[2300,2200,2100,2000,1950,1900,1850,1800,1750,1700,1650,1600,1550,1500,1450,1400,1350,1300,1250,1200,1150,1100,1050,1000,950],
+ c12:[3100,3000,2900,2800,2700,2600,2500,2400,2300,2200,2100,2000,1900,1800,1700,1600,1500,1400,1300,1250,1200,1150,1100,1050,1000],
+ flex:[40,35,34,33,32,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,10],
+ nav:[18.0,18.2,18.5,18.8,19.2,19.4,19.6,19.8,20.0,20.2,20.4,20.6,20.8,21.0,21.2,21.4,21.6,21.8,22.0,22.2,22.4,22.6,22.8,23.0,25.0],
+ clo:[8.00,7.80,7.60,7.40,7.15,6.95,6.80,6.65,6.50,6.35,6.20,6.05,5.90,5.75,5.60,5.45,5.30,5.15,5.00,4.85,4.70,4.55,4.40,4.25,4.00],
+ qui:[11.70,11.60,11.50,11.35,11.20,11.05,10.90,10.75,10.60,10.45,10.35,10.15,10.00,9.80,9.60,9.40,9.20,9.00,8.80,8.60,8.40,8.20,8.00,7.80,7.50]
+};
+/* Version allégée : on retire 3 aux pompes, abdos et flexions, et 20 m au Cooper (9 et 12 min). Les autres épreuves restent telles quelles. */
+var ADJ={pompes:-3,abdos:-3,flex:-3,c9:-20,c12:-20};
+var EP=[
+ {k:"pompes",n:"Pompes 30\"",ph:"Ex: 22",u:"",d:0},
+ {k:"abdos",n:"Abdominaux 30\"",ph:"Ex: 20",u:"",d:0},
+ {k:"c9",n:"Cooper 9 min (mètres)",ph:"Ex: 2000",u:" m",d:0},
+ {k:"c12",n:"Cooper 12 min (mètres)",ph:"Ex: 2600",u:" m",d:0},
+ {k:"flex",n:"Flexions jambes 30\"",ph:"Ex: 30",u:"",d:0},
+ {k:"nav",n:"5x18 m navettes (secondes)",ph:"Ex: 19,50",u:" s",d:2,low:true},
+ {k:"clo",n:"Cloches pieds (mètres)",ph:"Ex: 6,50",u:" m",d:2},
+ {k:"qui",n:"Quintuples bonds sans élan (m)",ph:"Ex: 10,50",u:" m",d:2}
+];
+var CL=[["6e",5],["5e",4],["4e",3],["3e",2],["2nde",1],["1ère / Tle",0]];
+var $=function(i){return document.getElementById(i);};
+var sex="F";
+function parsePerf(s){
+  s=String(s).trim().replace(/[’”″′“]/g,'"');
+  s=s.replace(/(\d)\s*(?:''|")\s*(\d)/g,"$1.$2").replace(/,/g,".").replace(/["']/g,"");
+  var v=parseFloat(s);return isFinite(v)?v:NaN;
+}
+function fmt(v,d){return v.toFixed(d).replace(".",",");}
+function compute(sx,k,ep,p){
+  if(!(p>0))return {note:0,r:0,thr:null};
+  var arr=(sx==="F"?F:G)[ep.k],adj=ADJ[ep.k]||0,P=Math.round(p*100),r=26,i,t;
+  for(i=0;i<25;i++){
+    t=Math.round((arr[i]+adj)*100);
+    if(ep.low?P<=t:P>=t){r=i+1;break;}
+  }
+  var note=Math.max(0,Math.min(20,21+k-r));
+  return {note:note,r:r,thr:r<=25?arr[r-1]+adj:null};
+}
+function sel(){return {ep:EP[$("ep").selectedIndex],k:CL[$("cl").selectedIndex][1],cn:CL[$("cl").selectedIndex][0]};}
+function save(){try{localStorage.setItem("ppg-sel-v1",JSON.stringify({s:sex,c:$("cl").selectedIndex,e:$("ep").selectedIndex}));}catch(e){}}
+function setSex(s){sex=s;$("bF").className=s==="F"?"on":"";$("bG").className=s==="G"?"on":"";$("out").innerHTML="";save();}
+function setPh(){$("perf").placeholder=EP[$("ep").selectedIndex].ph;}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function run(){
+  var o=sel(),p=parsePerf($("perf").value),out=$("out");
+  if(!isFinite(p)){out.innerHTML='<div class="err">Tapez une performance (nombre).</div>';return;}
+  var r=compute(sex,o.k,o.ep,p),det;
+  if(!(p>0))det="Performance nulle : note 0.";
+  else if(r.thr===null)det="Performance sous le dernier seuil du barème.";
+  else det="Seuil du barème atteint : "+fmt(r.thr,o.ep.d)+o.ep.u+" (barème allégé).";
+  out.innerHTML='<div class="res"><div class="lab">Note</div><div class="big">'+r.note+' <small>/ 20</small></div><div class="det">'+(sex==="F"?"Filles":"Garçons")+' · '+esc(o.cn)+' · '+esc(o.ep.n)+'<br>Performance : '+esc(fmt(p,o.ep.d))+o.ep.u+'<br>'+det+'</div></div>';
+}
+(function init(){
+  var c=$("cl"),e=$("ep"),i;
+  for(i=0;i<CL.length;i++)c.add(new Option(CL[i][0]));
+  for(i=0;i<EP.length;i++)e.add(new Option(EP[i].n));
+  c.selectedIndex=3;e.selectedIndex=0;
+  try{var s=JSON.parse(localStorage.getItem("ppg-sel-v1")||"null");if(s){sex=s.s==="G"?"G":"F";if(s.c>=0&&s.c<CL.length)c.selectedIndex=s.c;if(s.e>=0&&s.e<EP.length)e.selectedIndex=s.e;}}catch(x){}
+  setSex(sex);setPh();
+  $("bF").onclick=function(){setSex("F");};
+  $("bG").onclick=function(){setSex("G");};
+  c.onchange=function(){$("out").innerHTML="";save();};
+  e.onchange=function(){$("out").innerHTML="";setPh();save();};
+  $("calc").onclick=run;
+  $("perf").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();run();}});
+  $("clear").onclick=function(){$("perf").value="";$("out").innerHTML="";$("perf").focus();};
+})();
+window.__ppg={compute:compute,EP:EP,CL:CL,G:G,F:F,ADJ:ADJ};
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var CFG={url:"https://weiuzyvrvppwhridfiit.supabase.co",key:"sb_publishable_fGT2X_4YUYmF3KrN3AjUcQ_gf7Bgem3"};
+var L=function(id){return document.getElementById(id);};
+var AL="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+var norm=function(r){return r.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");};
+var fmt=function(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+var fmtP=function(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+var ST={mode:"loading",left:0,exp:null,unl:false},pending=0,manual=false,busy=false,tick=0;
+var dev="";try{dev=localStorage.getItem("eps_dev_ppg")||"";}catch(e){}
+if(!dev){
+  dev=Array.from(crypto.getRandomValues(new Uint8Array(20))).map(function(b){return AL[b%32];}).join("");
+  try{localStorage.setItem("eps_dev_ppg",dev);}catch(e){}
+}
+async function rpc(fn,body){
+  var r=await fetch(CFG.url+"/rest/v1/rpc/"+fn,{method:"POST",
+    headers:Object.assign({"Content-Type":"application/json",apikey:CFG.key},CFG.key.indexOf("eyJ")===0?{Authorization:"Bearer "+CFG.key}:{}),
+    body:JSON.stringify(body)});
+  if(!r.ok)throw new Error("http "+r.status);
+  return r.json();
+}
+async function sync(){
+  if(busy)return;
+  busy=true;
+  var add=Math.min(pending,120);
+  try{
+    var j=await rpc("app_status_ppg",{p_device:dev,p_add:add});
+    pending-=add;
+    ST={mode:j.mode,left:j.left||0,exp:j.exp||null,unl:!!j.unl};
+  }catch(e){ST.mode="offline";}
+  busy=false;refresh();
+}
+function show(t,m,codeBox,retry,closable){
+  L("lt").textContent=t;L("lm").textContent=m;
+  L("cbox").style.display=codeBox?"":"none";
+  L("retry").style.display=retry?"":"none";
+  L("close").style.display=closable?"":"none";
+  L("lock").style.display="flex";
+}
+function refresh(){
+  var m=ST.mode,st=L("stxt"),pl=L("pill");
+  L("sbtn").style.display=m==="trial"?"":"none";
+  if(m==="ok"){
+    st.textContent=ST.unl?"Accès illimité ✔":"Accès valide jusqu'au "+new Date(ST.exp).toLocaleDateString("fr-FR");
+    pl.textContent="✔";
+    L("lock").style.display="none";return;
+  }
+  if(m==="trial"){
+    st.textContent="Essai gratuit : "+fmt(ST.left)+" restantes";
+    pl.textContent=fmtP(ST.left);
+    if(manual)show("Entrer un code","Un code ne fonctionne que sur un seul téléphone.",true,false,true);
+    else L("lock").style.display="none";
+    return;
+  }
+  pl.textContent="--:--";
+  if(m==="expired"){st.textContent="Accès expiré";show("Accès expiré","Contactez le concepteur pour obtenir un nouveau code.",true,false,false);return;}
+  if(m==="locked"){st.textContent="Essai terminé";show("Essai gratuit terminé","Entrez votre code d'accès pour continuer.",true,false,false);return;}
+  if(m==="offline"){st.textContent="Hors connexion";show("Connexion Internet requise","Cette application fonctionne uniquement avec Internet. Activez vos données mobiles ou le Wi-Fi.",false,true,false);return;}
+  st.textContent="Chargement…";show("Chargement…","",false,false,false);
+}
+L("act").onclick=async function(){
+  var e=L("err"),b=L("act");
+  e.textContent="";b.disabled=true;
+  try{
+    var j=await rpc("activate_code_ppg",{p_code:L("code").value,p_device:dev});
+    if(!j.ok){e.textContent=j.msg||"Code refusé.";}
+    else{
+      manual=false;L("code").value="";
+      await sync();
+      if(ST.mode!=="ok"&&ST.mode!=="offline")e.textContent="Ce code n'est plus valable.";
+    }
+  }catch(x){e.textContent="Connexion Internet requise.";}
+  b.disabled=false;
+};
+L("retry").onclick=sync;
+L("sbtn").onclick=function(){manual=true;refresh();};
+L("close").onclick=function(){manual=false;refresh();};
+L("code").addEventListener("input",function(){
+  var v=norm(this.value).slice(0,16);this.value=v.replace(/(.{4})(?=.)/g,"$1-");
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+window.addEventListener("online",sync);
+setInterval(function(){
+  tick++;
+  if(!document.hidden&&ST.mode==="trial"){
+    pending++;ST.left=Math.max(0,ST.left-1);
+    if(ST.left===0)sync();
+  }
+  if(tick%15===0)sync();
+  refresh();
+},1000);
+refresh();sync();
+})();
+</script>
+</body>
+</html>
